@@ -201,11 +201,14 @@ export function PreviewBoxComponent({
               max="3600"
               value={intervalInput}
               onChange={(e) => {
-                const value = e.target.value;
-                if (value === '' || (!isNaN(Number(value)) && Number(value) >= 5 && Number(value) <= 3600)) {
-                  setIntervalInput(value === '' ? 5 : Number(value));
-                  setTimeout(handleIntervalChange, 100);
-                }
+                const value = Number(e.target.value);
+                setIntervalInput(value);
+                setTimeout(handleIntervalChange, 100);
+              }}
+              onBlur={(e) => {
+                const value = Number(e.target.value);
+                if (value < 5) setIntervalInput(5);
+                if (value > 3600) setIntervalInput(3600);
               }}
               className="w-20 bg-gray-700 border-gray-600 text-white text-xs"
             />
