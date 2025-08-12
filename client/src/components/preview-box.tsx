@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -45,6 +45,16 @@ export function PreviewBoxComponent({
   const [intervalInput, setIntervalInput] = useState<number | string>(box?.refreshInterval || 30);
   const [unitInput, setUnitInput] = useState(box?.refreshUnit || "seconds");
   const [autoRefresh, setAutoRefresh] = useState(box ? !box.isPaused : true);
+
+  // Sync local state with box props when they change
+  useEffect(() => {
+    if (box) {
+      setUrlInput(box.url || "");
+      setIntervalInput(box.refreshInterval || 30);
+      setUnitInput(box.refreshUnit || "seconds");
+      setAutoRefresh(!box.isPaused);
+    }
+  }, [box?.id, box?.url, box?.refreshInterval, box?.refreshUnit, box?.isPaused]);
 
   if (isEmpty) {
     return (
@@ -141,10 +151,10 @@ export function PreviewBoxComponent({
           <div className={`w-3 h-3 rounded-full ${getStatusColor()} ${box.isLoading ? 'animate-pulse' : ''}`} />
           <span className="text-sm font-medium text-gray-200">{box.title}</span>
           <span className="text-xs text-gray-400 bg-gray-700 px-2 py-1 rounded-full">
-            {box.isPaused ? (
-              <span className="line-through">{box.refreshInterval}{box.refreshUnit.charAt(0)}</span>
+            {!autoRefresh ? (
+              <span className="line-through">{intervalInput}{unitInput.charAt(0)}</span>
             ) : (
-              `${box.refreshInterval}${box.refreshUnit.charAt(0)}`
+              `${intervalInput}${unitInput.charAt(0)}`
             )}
           </span>
         </div>
@@ -307,19 +317,19 @@ export function PreviewBoxComponent({
                     <div className="space-y-1 mb-3">
                       <button 
                         className="block text-green-200 hover:text-green-100 underline cursor-pointer"
-                        onClick={() => onUrlLoad && onUrlLoad('https://example.com')}
+                        onClick={() => onLoadUrl && onLoadUrl('https://example.com')}
                       >
                         • example.com
                       </button>
                       <button 
                         className="block text-green-200 hover:text-green-100 underline cursor-pointer"
-                        onClick={() => onUrlLoad && onUrlLoad('https://httpbin.org')}
+                        onClick={() => onLoadUrl && onLoadUrl('https://httpbin.org')}
                       >
                         • httpbin.org
                       </button>
                       <button 
                         className="block text-green-200 hover:text-green-100 underline cursor-pointer"
-                        onClick={() => onUrlLoad && onUrlLoad('https://www.w3schools.com')}
+                        onClick={() => onLoadUrl && onLoadUrl('https://www.w3schools.com')}
                       >
                         • w3schools.com
                       </button>
