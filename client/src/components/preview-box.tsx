@@ -49,10 +49,10 @@ export function PreviewBoxComponent({
   if (isEmpty) {
     return (
       <Card 
-        className="bg-gray-800 border-2 border-dashed border-gray-600 hover:border-gray-500 cursor-pointer transition-colors duration-200 min-h-[400px]"
+        className="bg-gray-800 border-2 border-dashed border-gray-600 hover:border-gray-500 cursor-pointer transition-colors duration-200 min-h-[600px]"
         onClick={onActivate}
       >
-        <CardContent className="flex items-center justify-center h-full min-h-[400px]">
+        <CardContent className="flex items-center justify-center h-full min-h-[600px]">
           <div className="text-center max-w-sm px-6">
             <div className="text-5xl text-gray-600 mb-4">
               <Plus className="mx-auto" size={64} />
@@ -114,7 +114,7 @@ export function PreviewBoxComponent({
   };
 
   return (
-    <Card className={`bg-gray-800 border ${box.hasError ? 'border-red-600/30' : 'border-gray-700'} group hover:border-gray-600 transition-colors duration-200 min-h-[400px]`}>
+    <Card className={`bg-gray-800 border ${box.hasError ? 'border-red-600/30' : 'border-gray-700'} group hover:border-gray-600 transition-colors duration-200 min-h-[600px]`}>
       <CardHeader className="bg-gray-750 px-4 py-3 border-b border-gray-700 flex flex-row items-center justify-between space-y-0">
         <div className="flex items-center space-x-2">
           <div className={`w-3 h-3 rounded-full ${getStatusColor()} ${box.isLoading ? 'animate-pulse' : ''}`} />
@@ -216,7 +216,7 @@ export function PreviewBoxComponent({
         </div>
 
         {/* Preview Content */}
-        <div className="relative bg-white min-h-[300px]">
+        <div className="relative bg-white min-h-[500px]">
           {box.isLoading && (
             <div className="absolute inset-0 bg-gray-900 flex items-center justify-center z-10">
               <div className="text-center">
@@ -235,7 +235,7 @@ export function PreviewBoxComponent({
           )}
 
           {box.hasError && !box.isLoading && (
-            <div className="flex items-center justify-center bg-gray-900 min-h-[300px]">
+            <div className="flex items-center justify-center bg-gray-900 min-h-[500px]">
               <div className="text-center max-w-sm px-6">
                 <AlertTriangle className="text-red-500 mx-auto mb-4" size={48} />
                 <h3 className="text-lg font-semibold text-white mb-2">Failed to Load</h3>
@@ -277,14 +277,14 @@ export function PreviewBoxComponent({
           {box.isActive && box.url && !box.isLoading && !box.hasError && (
             <iframe
               src={box.url}
-              className="w-full h-full min-h-[300px] border-0"
+              className="w-full h-full min-h-[500px] border-0"
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
               title={`Website Preview: ${new URL(box.url).hostname}`}
             />
           )}
 
           {!box.isActive && !box.isLoading && !box.hasError && !box.url && (
-            <div className="flex items-center justify-center bg-gray-900 min-h-[300px]">
+            <div className="flex items-center justify-center bg-gray-900 min-h-[500px]">
               <div className="text-center">
                 <Monitor className="text-gray-500 mx-auto mb-4" size={48} />
                 <h3 className="text-lg font-semibold text-gray-300 mb-2">Enter URL</h3>

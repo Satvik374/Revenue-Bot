@@ -43,7 +43,7 @@ export default function Dashboard() {
       case "2x2": return "md:grid-cols-2";
       case "3x3": return "md:grid-cols-3";
       case "2x5": return "md:grid-cols-2 xl:grid-cols-5";
-      default: return "md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4";
+      default: return "grid-cols-1 lg:grid-cols-3"; // Always 3 columns on larger screens
     }
   };
 
@@ -153,9 +153,9 @@ export default function Dashboard() {
             {Array.from({ length: Math.max(0, emptySlots - 1) }).map((_, index) => (
               <Card 
                 key={`empty-${index}`} 
-                className="bg-gray-800/30 border-2 border-dashed border-gray-700/50 opacity-50 min-h-[400px]"
+                className="bg-gray-800/30 border-2 border-dashed border-gray-700/50 opacity-50 min-h-[600px]"
               >
-                <CardContent className="flex items-center justify-center h-full min-h-[400px]">
+                <CardContent className="flex items-center justify-center h-full min-h-[600px]">
                   <div className="text-center">
                     <div className="text-3xl text-gray-700 mb-2">
                       <div className="w-8 h-8 border-2 border-gray-700 mx-auto" />
