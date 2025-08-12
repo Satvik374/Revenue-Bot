@@ -83,10 +83,16 @@ export function usePreviewBoxes() {
   const loadUrl = useCallback((id: string, url: string) => {
     // Ensure URL has protocol
     let finalUrl = url;
+    let httpFallbackUrl = url;
+    
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
       finalUrl = 'https://' + url;
+      httpFallbackUrl = 'http://' + url;
+    } else if (url.startsWith('https://')) {
+      httpFallbackUrl = url.replace('https://', 'http://');
     }
 
+    // First attempt with the provided/HTTPS URL
     updatePreviewBox(id, { 
       url: finalUrl, 
       isLoading: true, 
@@ -103,17 +109,45 @@ export function usePreviewBoxes() {
       });
     }, 1500);
 
-    // Fallback timeout for sites that don't trigger onLoad/onError
+    // Fallback timeout with HTTP retry for HTTPS failures
     setTimeout(() => {
       const box = settings.boxes.find(b => b.id === id);
-      if (box && box.isLoading) {
-        updatePreviewBox(id, {
-          isLoading: false,
-          hasError: true,
-          errorMessage: "Loading timeout - the website may be blocking iframe access or loading very slowly.",
-        });
+      if (box && (box.isLoading || box.hasError)) {
+        // Try HTTP fallback if HTTPS failed
+        if (finalUrl.startsWith('https://') && httpFallbackUrl !== finalUrl) {
+          updatePreviewBox(id, {
+            url: httpFallbackUrl,
+            isLoading: true,
+            hasError: false,
+            errorMessage: undefined,
+            lastRefresh: new Date(),
+          });
+          
+          // Set loading to false for HTTP attempt
+          setTimeout(() => {
+            updatePreviewBox(id, { isLoading: false });
+          }, 1500);
+          
+          // Final timeout for HTTP attempt
+          setTimeout(() => {
+            const retryBox = settings.boxes.find(b => b.id === id);
+            if (retryBox && retryBox.isLoading) {
+              updatePreviewBox(id, {
+                isLoading: false,
+                hasError: true,
+                errorMessage: "Unable to load website. Both HTTPS and HTTP connections failed. The site may be blocking iframe access.",
+              });
+            }
+          }, 8000);
+        } else {
+          updatePreviewBox(id, {
+            isLoading: false,
+            hasError: true,
+            errorMessage: "Loading timeout - the website may be blocking iframe access or loading very slowly.",
+          });
+        }
       }
-    }, 10000); // 10 second timeout
+    }, 10000); // 10 second timeout for initial attempt
   }, [updatePreviewBox, settings.boxes]);
 
   const refreshBox = useCallback((id: string) => {

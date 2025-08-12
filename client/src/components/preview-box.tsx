@@ -88,8 +88,9 @@ export function PreviewBoxComponent({
       // Basic URL validation and normalization
       let normalizedUrl = urlInput.trim();
       
-      // Add protocol if missing
+      // Add protocol if missing - try HTTPS first, but allow HTTP
       if (!normalizedUrl.startsWith('http://') && !normalizedUrl.startsWith('https://')) {
+        // Default to HTTPS, but store both options for fallback
         normalizedUrl = 'https://' + normalizedUrl;
       }
       
@@ -311,6 +312,13 @@ export function PreviewBoxComponent({
                     <p>• Google, Facebook, YouTube, Twitter</p>
                     <p>• Banking & financial sites</p>
                     <p>• Sites with X-Frame-Options headers</p>
+                    <p>• Sites requiring secure connections only</p>
+                  </div>
+                  <div className="p-3 bg-blue-900/20 border border-blue-700/30 rounded text-xs text-blue-300">
+                    <p className="mb-2 font-medium">For HTTP (insecure) websites:</p>
+                    <p>• The system automatically tries HTTPS first, then HTTP</p>
+                    <p>• You can directly enter http:// URLs</p>
+                    <p>• Some old/local sites only work with HTTP</p>
                   </div>
                   <div className="p-3 bg-green-900/20 border border-green-700/30 rounded text-xs text-green-300">
                     <p className="mb-2 font-medium">Try these iframe-friendly sites:</p>
@@ -329,9 +337,9 @@ export function PreviewBoxComponent({
                       </button>
                       <button 
                         className="block text-green-200 hover:text-green-100 underline cursor-pointer"
-                        onClick={() => onLoadUrl && onLoadUrl('https://www.w3schools.com')}
+                        onClick={() => onLoadUrl && onLoadUrl('http://neverssl.com')}
                       >
-                        • w3schools.com
+                        • neverssl.com (HTTP only)
                       </button>
                     </div>
                     <p>• Most documentation sites</p>
@@ -361,9 +369,10 @@ export function PreviewBoxComponent({
               <iframe
                 src={box.url}
                 className="w-full h-full min-h-[500px] border-0"
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation allow-modals"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation allow-modals allow-downloads"
                 title={`Website Preview: ${new URL(box.url).hostname}`}
-                referrerPolicy="no-referrer-when-downgrade"
+                referrerPolicy="unsafe-url"
+                allow="accelerometer; ambient-light-sensor; autoplay; battery; camera; cross-origin-isolated; display-capture; document-domain; encrypted-media; execution-while-not-rendered; execution-while-out-of-viewport; fullscreen; geolocation; gyroscope; magnetometer; microphone; midi; navigation-override; payment; picture-in-picture; publickey-credentials-get; screen-wake-lock; sync-xhr; usb; web-share; xr-spatial-tracking"
                 onError={() => {
                   if (onUpdate) {
                     onUpdate({
