@@ -37,7 +37,7 @@ export function usePreviewBoxes() {
   }, [settings]);
 
   const addPreviewBox = useCallback(() => {
-    if (settings.boxes.length >= 10) return;
+    if (settings.boxes.length >= 20) return;
 
     const newBox: PreviewBox = {
       id: nanoid(),

@@ -47,8 +47,8 @@ export default function Dashboard() {
     }
   };
 
-  // Fill remaining slots up to 10
-  const totalSlots = 10;
+  // Fill remaining slots up to 20
+  const totalSlots = 20;
   const filledSlots = settings.boxes.length;
   const emptySlots = Math.max(0, totalSlots - filledSlots);
 
@@ -94,7 +94,7 @@ export default function Dashboard() {
                   <Button 
                     onClick={addPreviewBox} 
                     className="bg-emerald-600 hover:bg-emerald-700"
-                    disabled={settings.boxes.length >= 10}
+                    disabled={settings.boxes.length >= 20}
                   >
                     <Plus className="mr-2 h-4 w-4" />
                     Add Preview
@@ -142,7 +142,7 @@ export default function Dashboard() {
             ))}
             
             {/* Empty slots */}
-            {emptySlots > 0 && filledSlots < 10 && (
+            {emptySlots > 0 && filledSlots < 20 && (
               <PreviewBoxComponent
                 isEmpty
                 onActivate={addPreviewBox}

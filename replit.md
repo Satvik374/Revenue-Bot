@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a React-based website preview dashboard application that allows users to monitor multiple websites in a grid layout. Users can add up to 10 preview boxes, each displaying a website with configurable refresh intervals. The application features real-time monitoring, error handling, and dashboard customization options including different grid layouts and import/export functionality for settings.
+This is a React-based website preview dashboard application that allows users to monitor multiple websites in a grid layout. Users can add up to 20 preview boxes, each displaying a website with configurable refresh intervals. The application features real-time monitoring, error handling, and dashboard customization options including different grid layouts and import/export functionality for settings.
 
 ## User Preferences
 

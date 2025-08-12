@@ -16,7 +16,7 @@ export const previewBoxSchema = z.object({
 
 export const dashboardSettingsSchema = z.object({
   gridLayout: z.enum(["auto", "2x2", "3x3", "2x5"]).default("auto"),
-  boxes: z.array(previewBoxSchema).max(10),
+  boxes: z.array(previewBoxSchema).max(20),
   globalPaused: z.boolean().default(false),
 });
 
