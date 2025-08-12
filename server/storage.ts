@@ -1,37 +1,25 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { type DashboardSettings } from "@shared/schema";
 
-// modify the interface with any CRUD methods
-// you might need
-
+// Storage interface for dashboard settings
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getDashboardSettings(userId?: string): Promise<DashboardSettings | undefined>;
+  saveDashboardSettings(settings: DashboardSettings, userId?: string): Promise<DashboardSettings>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private dashboardSettings: Map<string, DashboardSettings>;
 
   constructor() {
-    this.users = new Map();
+    this.dashboardSettings = new Map();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getDashboardSettings(userId: string = "default"): Promise<DashboardSettings | undefined> {
+    return this.dashboardSettings.get(userId);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async saveDashboardSettings(settings: DashboardSettings, userId: string = "default"): Promise<DashboardSettings> {
+    this.dashboardSettings.set(userId, settings);
+    return settings;
   }
 }
 

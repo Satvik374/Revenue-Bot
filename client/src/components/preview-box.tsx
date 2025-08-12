@@ -14,7 +14,8 @@ import {
   AlertTriangle, 
   Loader2,
   ExternalLink,
-  Plus
+  Plus,
+  Monitor
 } from "lucide-react";
 import { PreviewBox } from "@shared/schema";
 import { formatDistanceToNow } from "date-fns";
