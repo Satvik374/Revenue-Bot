@@ -75,7 +75,27 @@ export function PreviewBoxComponent({
 
   const handleLoadUrl = () => {
     if (urlInput && onLoadUrl) {
-      onLoadUrl(urlInput);
+      // Basic URL validation and normalization
+      let normalizedUrl = urlInput.trim();
+      
+      // Add protocol if missing
+      if (!normalizedUrl.startsWith('http://') && !normalizedUrl.startsWith('https://')) {
+        normalizedUrl = 'https://' + normalizedUrl;
+      }
+      
+      try {
+        // Validate URL format
+        new URL(normalizedUrl);
+        onLoadUrl(normalizedUrl);
+      } catch (error) {
+        if (onUpdate) {
+          onUpdate({
+            hasError: true,
+            errorMessage: "Invalid URL format. Please enter a valid website URL.",
+            isLoading: false
+          });
+        }
+      }
     }
   };
 
@@ -278,8 +298,26 @@ export function PreviewBoxComponent({
             <iframe
               src={box.url}
               className="w-full h-full min-h-[500px] border-0"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"
               title={`Website Preview: ${new URL(box.url).hostname}`}
+              onError={() => {
+                if (onUpdate) {
+                  onUpdate({
+                    hasError: true,
+                    errorMessage: "Failed to load website. This site may not allow embedding in iframes.",
+                    isLoading: false
+                  });
+                }
+              }}
+              onLoad={() => {
+                if (onUpdate) {
+                  onUpdate({
+                    hasError: false,
+                    isLoading: false,
+                    lastRefresh: new Date()
+                  });
+                }
+              }}
             />
           )}
 

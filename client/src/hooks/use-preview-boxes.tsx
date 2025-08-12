@@ -79,42 +79,29 @@ export function usePreviewBoxes() {
     }));
   }, []);
 
-  const loadUrl = useCallback(async (id: string, url: string) => {
+  const loadUrl = useCallback((id: string, url: string) => {
+    // Ensure URL has protocol
+    let finalUrl = url;
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      finalUrl = 'https://' + url;
+    }
+
     updatePreviewBox(id, { 
-      url, 
+      url: finalUrl, 
       isLoading: true, 
       hasError: false, 
-      errorMessage: undefined 
+      errorMessage: undefined,
+      isActive: true,
+      lastRefresh: new Date(),
     });
 
-    // Simulate loading time and potential CORS issues
+    // Set loading to false after a short delay to show the iframe
     setTimeout(() => {
-      const box = settings.boxes.find(b => b.id === id);
-      if (!box) return;
-
-      // Simple heuristic to determine if URL might have CORS issues
-      const corsProblematic = url.includes('localhost') || 
-        url.includes('127.0.0.1') || 
-        url.includes('internal') ||
-        url.includes('admin');
-
-      if (corsProblematic && Math.random() < 0.7) {
-        updatePreviewBox(id, {
-          isLoading: false,
-          hasError: true,
-          errorMessage: "CORS Error: This website cannot be displayed in an iframe",
-          lastRefresh: new Date(),
-        });
-      } else {
-        updatePreviewBox(id, {
-          isLoading: false,
-          isActive: true,
-          hasError: false,
-          lastRefresh: new Date(),
-        });
-      }
-    }, 1000 + Math.random() * 2000);
-  }, [settings.boxes, updatePreviewBox]);
+      updatePreviewBox(id, {
+        isLoading: false,
+      });
+    }, 1000);
+  }, [updatePreviewBox]);
 
   const refreshBox = useCallback((id: string) => {
     const box = settings.boxes.find(b => b.id === id);
