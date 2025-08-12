@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { DashboardHeader } from "@/components/dashboard-header";
@@ -47,8 +48,8 @@ export default function Dashboard() {
     }
   };
 
-  // Fill remaining slots up to 20
-  const totalSlots = 20;
+  // Fill remaining slots based on settings
+  const totalSlots = settings.maxSlots;
   const filledSlots = settings.boxes.length;
   const emptySlots = Math.max(0, totalSlots - filledSlots);
 
@@ -88,13 +89,28 @@ export default function Dashboard() {
                       <SelectItem value="2x5">2x5</SelectItem>
                     </SelectContent>
                   </Select>
+                  
+                  <label className="text-sm font-medium text-gray-300">Max Slots:</label>
+                  <Input
+                    type="number"
+                    min="1"
+                    max="50"
+                    value={settings.maxSlots || 20}
+                    onChange={(e) => {
+                      const value = Number(e.target.value);
+                      if (value >= 1 && value <= 50) {
+                        setSettings(prev => ({ ...prev, maxSlots: value }));
+                      }
+                    }}
+                    className="bg-gray-700 border-gray-600 text-white w-20"
+                  />
                 </div>
                 
                 <div className="flex items-center space-x-4">
                   <Button 
                     onClick={addPreviewBox} 
                     className="bg-emerald-600 hover:bg-emerald-700"
-                    disabled={settings.boxes.length >= 20}
+                    disabled={settings.boxes.length >= settings.maxSlots}
                   >
                     <Plus className="mr-2 h-4 w-4" />
                     Add Preview
@@ -142,7 +158,7 @@ export default function Dashboard() {
             ))}
             
             {/* Empty slots */}
-            {emptySlots > 0 && filledSlots < 20 && (
+            {emptySlots > 0 && filledSlots < settings.maxSlots && (
               <PreviewBoxComponent
                 isEmpty
                 onActivate={addPreviewBox}

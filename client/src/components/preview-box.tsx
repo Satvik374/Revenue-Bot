@@ -201,10 +201,13 @@ export function PreviewBoxComponent({
               max="3600"
               value={intervalInput}
               onChange={(e) => {
-                setIntervalInput(Number(e.target.value));
-                setTimeout(handleIntervalChange, 100);
+                const value = e.target.value;
+                if (value === '' || (!isNaN(Number(value)) && Number(value) >= 5 && Number(value) <= 3600)) {
+                  setIntervalInput(value === '' ? 5 : Number(value));
+                  setTimeout(handleIntervalChange, 100);
+                }
               }}
-              className="w-16 bg-gray-700 border-gray-600 text-white text-xs"
+              className="w-20 bg-gray-700 border-gray-600 text-white text-xs"
             />
             <Select value={unitInput} onValueChange={(value: "seconds" | "minutes") => {
               setUnitInput(value);

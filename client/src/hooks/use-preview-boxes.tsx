@@ -7,6 +7,7 @@ export function usePreviewBoxes() {
     gridLayout: "auto",
     boxes: [],
     globalPaused: false,
+    maxSlots: 20,
   });
 
   const intervalRefs = useRef<Map<string, NodeJS.Timeout>>(new Map());
@@ -37,7 +38,7 @@ export function usePreviewBoxes() {
   }, [settings]);
 
   const addPreviewBox = useCallback(() => {
-    if (settings.boxes.length >= 20) return;
+    if (settings.boxes.length >= settings.maxSlots) return;
 
     const newBox: PreviewBox = {
       id: nanoid(),
