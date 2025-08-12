@@ -31,6 +31,18 @@ interface PreviewBoxComponentProps {
   onActivate?: () => void;
 }
 
+const formatTimeLeft = (seconds: number): string => {
+  if (seconds <= 0) return "0s";
+  
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  
+  if (minutes > 0) {
+    return remainingSeconds > 0 ? `${minutes}m ${remainingSeconds}s` : `${minutes}m`;
+  }
+  return `${remainingSeconds}s`;
+};
+
 export function PreviewBoxComponent({
   box,
   isEmpty = false,
@@ -45,6 +57,7 @@ export function PreviewBoxComponent({
   const [intervalInput, setIntervalInput] = useState<number | string>(box?.refreshInterval || 30);
   const [unitInput, setUnitInput] = useState(box?.refreshUnit || "seconds");
   const [autoRefresh, setAutoRefresh] = useState(box ? !box.isPaused : true);
+  const [timeLeft, setTimeLeft] = useState<number>(0);
 
   // Sync local state with box props when they change
   useEffect(() => {
@@ -55,6 +68,38 @@ export function PreviewBoxComponent({
       setAutoRefresh(!box.isPaused);
     }
   }, [box?.id, box?.url, box?.refreshInterval, box?.refreshUnit, box?.isPaused]);
+
+  // Countdown timer effect
+  useEffect(() => {
+    if (!box || box.isPaused || !box.isActive || !box.lastRefresh) {
+      setTimeLeft(0);
+      return;
+    }
+
+    const calculateTimeLeft = () => {
+      const refreshInterval = box.refreshInterval || 30;
+      const unit = box.refreshUnit || "seconds";
+      const intervalMs = unit === "minutes" ? refreshInterval * 60 * 1000 : refreshInterval * 1000;
+      
+      const timeSinceRefresh = Date.now() - box.lastRefresh.getTime();
+      const remaining = Math.max(0, intervalMs - timeSinceRefresh);
+      
+      return Math.ceil(remaining / 1000);
+    };
+
+    setTimeLeft(calculateTimeLeft());
+
+    const timer = setInterval(() => {
+      const remaining = calculateTimeLeft();
+      setTimeLeft(remaining);
+      
+      if (remaining <= 0) {
+        clearInterval(timer);
+      }
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [box?.lastRefresh, box?.refreshInterval, box?.refreshUnit, box?.isPaused, box?.isActive]);
 
   if (isEmpty) {
     return (
@@ -429,6 +474,18 @@ export function PreviewBoxComponent({
                   <ExternalLink className="h-3 w-3" />
                 </Button>
               </div>
+              
+              {/* Countdown Timer */}
+              {!box.isPaused && box.isActive && timeLeft > 0 && (
+                <div className="absolute bottom-2 right-2 z-20">
+                  <div className="bg-black/70 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-md border border-gray-600">
+                    <div className="flex items-center space-x-1">
+                      <RefreshCw className="h-3 w-3" />
+                      <span>{formatTimeLeft(timeLeft)}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
             </>
           )}
 
