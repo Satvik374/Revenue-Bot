@@ -42,7 +42,7 @@ export function PreviewBoxComponent({
   onActivate,
 }: PreviewBoxComponentProps) {
   const [urlInput, setUrlInput] = useState(box?.url || "");
-  const [intervalInput, setIntervalInput] = useState(box?.refreshInterval || 30);
+  const [intervalInput, setIntervalInput] = useState<number | string>(box?.refreshInterval || 30);
   const [unitInput, setUnitInput] = useState(box?.refreshUnit || "seconds");
   const [autoRefresh, setAutoRefresh] = useState(box ? !box.isPaused : true);
 
@@ -101,8 +101,9 @@ export function PreviewBoxComponent({
 
   const handleIntervalChange = () => {
     if (onUpdate) {
+      const numInterval = typeof intervalInput === 'string' ? Number(intervalInput) : intervalInput;
       onUpdate({
-        refreshInterval: intervalInput,
+        refreshInterval: numInterval || 30,
         refreshUnit: unitInput,
         isPaused: !autoRefresh,
       });
@@ -199,16 +200,28 @@ export function PreviewBoxComponent({
               type="number"
               min="5"
               max="3600"
-              value={intervalInput}
+              value={intervalInput || ''}
               onChange={(e) => {
-                const value = Number(e.target.value);
-                setIntervalInput(value);
-                setTimeout(handleIntervalChange, 100);
+                const value = e.target.value;
+                if (value === '') {
+                  setIntervalInput('');
+                } else {
+                  const numValue = Number(value);
+                  if (!isNaN(numValue)) {
+                    setIntervalInput(numValue);
+                    setTimeout(handleIntervalChange, 100);
+                  }
+                }
               }}
               onBlur={(e) => {
-                const value = Number(e.target.value);
-                if (value < 5) setIntervalInput(5);
-                if (value > 3600) setIntervalInput(3600);
+                const value = e.target.value;
+                if (value === '' || Number(value) < 5) {
+                  setIntervalInput(5);
+                  setTimeout(handleIntervalChange, 100);
+                } else if (Number(value) > 3600) {
+                  setIntervalInput(3600);
+                  setTimeout(handleIntervalChange, 100);
+                }
               }}
               className="w-20 bg-gray-700 border-gray-600 text-white text-xs"
             />
