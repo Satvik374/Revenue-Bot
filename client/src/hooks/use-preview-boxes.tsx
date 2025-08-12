@@ -96,13 +96,25 @@ export function usePreviewBoxes() {
       lastRefresh: new Date(),
     });
 
-    // Set loading to false after a short delay to show the iframe
+    // Set loading to false after a delay to show the iframe
     setTimeout(() => {
       updatePreviewBox(id, {
         isLoading: false,
       });
-    }, 1000);
-  }, [updatePreviewBox]);
+    }, 1500);
+
+    // Fallback timeout for sites that don't trigger onLoad/onError
+    setTimeout(() => {
+      const box = settings.boxes.find(b => b.id === id);
+      if (box && box.isLoading) {
+        updatePreviewBox(id, {
+          isLoading: false,
+          hasError: true,
+          errorMessage: "Loading timeout - the website may be blocking iframe access or loading very slowly.",
+        });
+      }
+    }, 10000); // 10 second timeout
+  }, [updatePreviewBox, settings.boxes]);
 
   const refreshBox = useCallback((id: string) => {
     const box = settings.boxes.find(b => b.id === id);

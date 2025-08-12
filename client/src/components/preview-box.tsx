@@ -277,9 +277,9 @@ export function PreviewBoxComponent({
             <div className="flex items-center justify-center bg-gray-900 min-h-[500px]">
               <div className="text-center max-w-sm px-6">
                 <AlertTriangle className="text-red-500 mx-auto mb-4" size={48} />
-                <h3 className="text-lg font-semibold text-white mb-2">Failed to Load</h3>
+                <h3 className="text-lg font-semibold text-white mb-2">Preview Unavailable</h3>
                 <p className="text-sm text-gray-400 mb-4">
-                  {box.errorMessage || "The website could not be loaded. This might be due to CORS restrictions, network issues, or an invalid URL."}
+                  {box.errorMessage || "This website cannot be previewed due to security restrictions (X-Frame-Options, CORS, or iframe blocking)."}
                 </p>
                 <div className="space-y-2">
                   <Button className="w-full" onClick={onRefresh}>
@@ -294,6 +294,39 @@ export function PreviewBoxComponent({
                     <ExternalLink className="mr-2 h-4 w-4" />
                     Open in New Tab
                   </Button>
+                </div>
+                <div className="mt-4 space-y-3">
+                  <div className="p-3 bg-red-900/20 border border-red-700/30 rounded text-xs text-red-300">
+                    <p className="mb-2 font-medium">Sites that typically block previews:</p>
+                    <p>• Google, Facebook, YouTube, Twitter</p>
+                    <p>• Banking & financial sites</p>
+                    <p>• Sites with X-Frame-Options headers</p>
+                  </div>
+                  <div className="p-3 bg-green-900/20 border border-green-700/30 rounded text-xs text-green-300">
+                    <p className="mb-2 font-medium">Try these iframe-friendly sites:</p>
+                    <div className="space-y-1 mb-3">
+                      <button 
+                        className="block text-green-200 hover:text-green-100 underline cursor-pointer"
+                        onClick={() => onUrlLoad && onUrlLoad('https://example.com')}
+                      >
+                        • example.com
+                      </button>
+                      <button 
+                        className="block text-green-200 hover:text-green-100 underline cursor-pointer"
+                        onClick={() => onUrlLoad && onUrlLoad('https://httpbin.org')}
+                      >
+                        • httpbin.org
+                      </button>
+                      <button 
+                        className="block text-green-200 hover:text-green-100 underline cursor-pointer"
+                        onClick={() => onUrlLoad && onUrlLoad('https://www.w3schools.com')}
+                      >
+                        • w3schools.com
+                      </button>
+                    </div>
+                    <p>• Most documentation sites</p>
+                    <p>• Your own websites/localhost</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -314,30 +347,70 @@ export function PreviewBoxComponent({
           )}
 
           {box.isActive && box.url && !box.isLoading && !box.hasError && (
-            <iframe
-              src={box.url}
-              className="w-full h-full min-h-[500px] border-0"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"
-              title={`Website Preview: ${new URL(box.url).hostname}`}
-              onError={() => {
-                if (onUpdate) {
-                  onUpdate({
-                    hasError: true,
-                    errorMessage: "Failed to load website. This site may not allow embedding in iframes.",
-                    isLoading: false
-                  });
-                }
-              }}
-              onLoad={() => {
-                if (onUpdate) {
-                  onUpdate({
-                    hasError: false,
-                    isLoading: false,
-                    lastRefresh: new Date()
-                  });
-                }
-              }}
-            />
+            <>
+              <iframe
+                src={box.url}
+                className="w-full h-full min-h-[500px] border-0"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation allow-modals"
+                title={`Website Preview: ${new URL(box.url).hostname}`}
+                referrerPolicy="no-referrer-when-downgrade"
+                onError={() => {
+                  if (onUpdate) {
+                    onUpdate({
+                      hasError: true,
+                      errorMessage: "Failed to load website. This site may not allow embedding in iframes.",
+                      isLoading: false
+                    });
+                  }
+                }}
+                onLoad={(e) => {
+                  const iframe = e.target as HTMLIFrameElement;
+                  setTimeout(() => {
+                    try {
+                      // Check if iframe loaded blank/empty content
+                      const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
+                      if (!iframeDoc || iframeDoc.body?.innerHTML === '' || iframeDoc.body?.innerText?.trim() === '') {
+                        if (onUpdate) {
+                          onUpdate({
+                            hasError: true,
+                            errorMessage: "Website loaded but appears blank. This site may have restrictions on iframe embedding.",
+                            isLoading: false
+                          });
+                        }
+                      } else {
+                        if (onUpdate) {
+                          onUpdate({
+                            hasError: false,
+                            isLoading: false,
+                            lastRefresh: new Date()
+                          });
+                        }
+                      }
+                    } catch (error) {
+                      // Cross-origin restrictions prevent access, but iframe loaded
+                      if (onUpdate) {
+                        onUpdate({
+                          hasError: false,
+                          isLoading: false,
+                          lastRefresh: new Date()
+                        });
+                      }
+                    }
+                  }, 2000); // Wait 2 seconds for content to load
+                }}
+              />
+              {/* Fallback link overlay for problematic sites */}
+              <div className="absolute top-2 right-2 z-20">
+                <Button 
+                  size="sm" 
+                  variant="secondary"
+                  onClick={() => window.open(box.url, '_blank')}
+                  className="opacity-70 hover:opacity-100"
+                >
+                  <ExternalLink className="h-3 w-3" />
+                </Button>
+              </div>
+            </>
           )}
 
           {!box.isActive && !box.isLoading && !box.hasError && !box.url && (
